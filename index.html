@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>NEUROCORE</title>
+
+  <meta name="theme-color" content="#030712" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NEUROCORE" />
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23030712'/%3E%3Ccircle cx='256' cy='256' r='190' fill='none' stroke='%2300f0ff' stroke-width='10' stroke-opacity='0.35'/%3E%3Cpath d='M256 120c-55 0-98 38-105 90-24 12-39 37-39 66 0 42 33 76 74 78 14 26 41 42 70 42s56-16 70-42c41-2 74-36 74-78 0-29-15-54-39-66-7-52-50-90-105-90z' fill='none' stroke='%2300f0ff' stroke-width='18'/%3E%3Cline x1='256' y1='120' x2='256' y2='396' stroke='%23a855f7' stroke-width='10'/%3E%3Ccircle cx='200' cy='220' r='14' fill='%2310b981'/%3E%3Ccircle cx='312' cy='240' r='14' fill='%23f59e0b'/%3E%3Ccircle cx='215' cy='310' r='12' fill='%2300f0ff'/%3E%3Ccircle cx='300' cy='305' r='12' fill='%2310b981'/%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg: #030712;
+      --panel: rgba(8, 16, 36, 0.85);
+      --border: rgba(0, 240, 255, 0.28);
+      --cyan: #00f0ff;
+      --purple: #a855f7;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at center, #081229 0%, #02050e 100%);
+      color: var(--text);
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .hud-top {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: linear-gradient(to bottom, rgba(2, 6, 18, 0.92), transparent);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.5; }
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      letter-spacing: 3px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #fff, var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .stats-pill {
+      font-size: 0.7rem;
+      color: var(--cyan);
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+    }
+
+    .icon-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+    }
+
+    .hud-bottom {
+      position: relative;
+      z-index: 10;
+      margin-top: auto;
+      padding: 10px 14px 16px;
+      background: linear-gradient(to top, rgba(2, 6, 18, 0.96) 68%, transparent);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-width: 720px;
+      width: 100%;
+      align-self: center;
+    }
+
+    .response-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 13px;
+      backdrop-filter: blur(12px);
+      max-height: 22dvh;
+      overflow-y: auto;
+      font-size: 0.9rem;
+      line-height: 1.42;
+    }
+
+    .response-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--cyan);
+      margin-bottom: 5px;
+    }
+
+    .mode-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .mode-btn {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: var(--muted);
+      padding: 9px 6px;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      cursor: pointer;
+    }
+
+    .mode-btn.active[data-mode="AUTO"] {
+      border-color: var(--cyan);
+      color: #fff;
+      background: rgba(0, 240, 255, 0.18);
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.25);
+    }
+
+    .mode-btn.active[data-mode="TEACH"] {
+      border-color: var(--emerald);
+      color: #fff;
+      background: rgba(16, 185, 129, 0.2);
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.25);
+    }
+
+    .mode-btn.active[data-mode="ASK"] {
+      border-color: var(--purple);
+      color: #fff;
+      background: rgba(168, 85, 247, 0.2);
+      box-shadow: 0 0 15px rgba(168, 85, 247, 0.25);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    #prompt-input {
+      flex: 1;
+      background: rgba(10, 18, 38, 0.92);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .action-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(0, 240, 255, 0.14);
+      color: var(--cyan);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .action-btn.recording {
+      background: rgba(239, 68, 68, 0.28);
+      border-color: #ef4444;
+      color: #fca5a5;
+      animation: pulse 1s infinite;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 18, 0.88);
+      backdrop-filter: blur(8px);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #091326;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      max-height: 85dvh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      font-size: 0.95rem;
+      letter-spacing: 1.5px;
+      color: var(--cyan);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-group label {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .field-group input {
+      background: #040916;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .memory-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 170px;
+      overflow-y: auto;
+      background: #040916;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 8px;
+    }
+
+    .memory-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      padding: 6px 8px;
+      background: rgba(0, 240, 255, 0.06);
+      border-radius: 6px;
+    }
+
+    .del-mem {
+      background: none;
+      border: none;
+      color: #f87171;
+      cursor: pointer;
+      font-weight: bold;
+      padding: 2px 6px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--cyan);
+      color: #020617;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="canvas-container"></div>
+
+  <header class="hud-top">
+    <div class="brand">
+      <div class="pulse-dot"></div>
+      <h1>NEUROCORE</h1>
+    </div>
+    <div style="display:flex; align-items:center; gap:7px;">
+      <span class="stats-pill" id="node-counter">0 NODES</span>
+      <button class="icon-btn" id="install-btn" title="Install App" style="display:none;">📲</button>
+      <button class="icon-btn" id="voice-toggle-btn" title="Toggle Voice">🔊</button>
+      <button class="icon-btn" id="settings-btn" title="Settings">⚙️</button>
+    </div>
+  </header>
+
+  <main class="hud-bottom">
+    <div class="response-card">
+      <div class="response-meta">
+        <span id="status-label">SYSTEM ONLINE // AUTO MODE</span>
+        <span id="api-badge">NO API KEY</span>
+      </div>
+      <div id="ai-output">
+        Tap ⚙️ in the top right to paste your Gemini API key. Every fact you teach lights up a permanent glowing node on my 3D cortex.
+      </div>
+    </div>
+
+    <div class="mode-bar">
+      <button class="mode-btn active" data-mode="AUTO">AUTO</button>
+      <button class="mode-btn" data-mode="TEACH">TEACH</button>
+      <button class="mode-btn" data-mode="ASK">ASK</button>
+    </div>
+
+    <div class="input-row">
+      <button class="action-btn" id="mic-btn" title="Voice Input">🎙️</button>
+      <input type="text" id="prompt-input" placeholder="Teach a fact or ask Neurocore..." autocomplete="off" />
+      <button class="action-btn" id="send-btn" title="Send">➤</button>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="modal">
+      <h2>NEUROCORE SETTINGS</h2>
+      <div class="field-group">
+        <label for="api-key-input">Gemini API Key (Saved locally on device)</label>
+        <input type="password" id="api-key-input" placeholder="AIzaSy..." />
+      </div>
+
+      <div class="field-group">
+        <label>Stored Memory Nodes (<span id="modal-mem-count">0</span>)</label>
+        <div class="memory-list" id="memory-list"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-ghost" id="clear-mem-btn" style="margin-right:auto; color:#f87171; border-color:rgba(248,113,113,0.3);">Wipe All</button>
+        <button class="btn-ghost" id="close-settings-btn">Cancel</button>
+        <button class="btn-primary" id="save-settings-btn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    (function setupPWA() {
+      const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23030712'/%3E%3Ccircle cx='256' cy='256' r='190' fill='none' stroke='%2300f0ff' stroke-width='10' stroke-opacity='0.35'/%3E%3Cpath d='M256 120c-55 0-98 38-105 90-24 12-39 37-39 66 0 42 33 76 74 78 14 26 41 42 70 42s56-16 70-42c41-2 74-36 74-78 0-29-15-54-39-66-7-52-50-90-105-90z' fill='none' stroke='%2300f0ff' stroke-width='18'/%3E%3Cline x1='256' y1='120' x2='256' y2='396' stroke='%23a855f7' stroke-width='10'/%3E%3Ccircle cx='200' cy='220' r='14' fill='%2310b981'/%3E%3Ccircle cx='312' cy='240' r='14' fill='%23f59e0b'/%3E%3Ccircle cx='215' cy='310' r='12' fill='%2300f0ff'/%3E%3Ccircle cx='300' cy='305' r='12' fill='%2310b981'/%3E%3C/svg%3E";
+      const manifest = {
+        name: "NEUROCORE AI Brain",
+        short_name: "NEUROCORE",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#030712",
+        theme_color: "#030712",
+        orientation: "portrait",
+        icons: [{ src: iconSvg, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    })();
+
+    let deferredPrompt;
+    const installBtn = document.getElementById('install-btn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'grid';
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = 'none';
+    });
+
+    const STORAGE_KEY_MEM = 'neurocore_memories_v1';
+    const STORAGE_KEY_API = 'neurocore_gemini_key_v1';
+    let memories = JSON.parse(localStorage.getItem(STORAGE_KEY_MEM) || '[]');
+    let apiKey = localStorage.getItem(STORAGE_KEY_API) || '';
+    let currentMode = 'AUTO';
+    let voiceEnabled = true;
+
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x030712, 0.045);
+
+    const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0.4, 7.2);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    const brainGroup = new THREE.Group();
+    brainGroup.position.y = 0.6;
+    scene.add(brainGroup);
+
+    function getBrainPoint(u, v, scale = 1) {
+      const theta = u * Math.PI * 2;
+      const phi = v * Math.PI;
+      let x = Math.sin(phi) * Math.cos(theta) * 1.55;
+      let y = Math.cos(phi) * 1.25;
+      let z = Math.sin(phi) * Math.sin(theta) * 1.95;
+
+      const fissure = Math.exp(-Math.pow(x * 2.8, 2)) * 0.42;
+      y -= fissure * (y > -0.3 ? 1 : 0.2);
+      x += x >= 0 ? 0.08 : -0.08;
+
+      const folds = Math.sin(x * 5.5) * Math.cos(y * 5.5) * Math.sin(z * 5.5) * 0.09;
+      if (y < 0) y *= 0.72;
+
+      return new THREE.Vector3((x + folds) * scale, (y + folds) * scale, (z + folds) * scale);
+    }
+
+    const basePoints = [];
+    for (let i = 0; i < 1400; i++) {
+      const u = Math.random();
+      const v = Math.acos(2 * Math.random() - 1) / Math.PI;
+      basePoints.push(getBrainPoint(u, v, 1.0));
+    }
+
+    const brainGeo = new THREE.BufferGeometry().setFromPoints(basePoints);
+    const brainMat = new THREE.PointsMaterial({
+      color: 0x00f0ff,
+      size: 0.045,
+      transparent: true,
+      opacity: 0.72,
+      blending: THREE.AdditiveBlending
+    });
+    brainGroup.add(new THREE.Points(brainGeo, brainMat));
+
+    const coreGeo = new THREE.IcosahedronGeometry(1.15, 2);
+    const coreMat = new THREE.MeshBasicMaterial({ color: 0x3b82f6, wireframe: true, transparent: true, opacity: 0.14 });
+    const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+    coreMesh.scale.set(1.2, 0.95, 1.45);
+    brainGroup.add(coreMesh);
+
+    const linePositions = [];
+    for (let i = 0; i < 220; i++) {
+      const a = basePoints[Math.floor(Math.random() * basePoints.length)];
+      const b = basePoints[Math.floor(Math.random() * basePoints.length)];
+      if (a.distanceTo(b) < 1.15) linePositions.push(a.x, a.y, a.z, b.x, b.y, b.z);
+    }
+    const lineGeo = new THREE.BufferGeometry();
+    lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
+    brainGroup.add(new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.16 })));
+
+    const memoryNodesGroup = new THREE.Group();
+    brainGroup.add(memoryNodesGroup);
+    const nodeMeshes = [];
+
+    function spawnMemoryNode(memoryObj, index, isNew = false) {
+      const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+      const yNorm = 1 - ((index % 50) / 50) * 2;
+      const u = ((index * goldenAngle) % (Math.PI * 2)) / (Math.PI * 2);
+      const v = Math.acos(Math.max(-1, Math.min(1, yNorm))) / Math.PI;
+      const pos = getBrainPoint(Math.abs(u), v, 1.12);
+
+      const mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(isNew ? 0.11 : 0.075, 16, 16),
+        new THREE.MeshBasicMaterial({ color: isNew ? 0x10b981 : 0xf59e0b })
+      );
+      mesh.position.copy(pos);
+
+      const halo = new THREE.Mesh(
+        new THREE.RingGeometry(0.11, 0.15, 20),
+        new THREE.MeshBasicMaterial({ color: isNew ? 0x10b981 : 0x00f0ff, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
+      );
+      mesh.add(halo);
+
+      const tether = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([pos.clone().multiplyScalar(0.65), pos]),
+        new THREE.LineBasicMaterial({ color: isNew ? 0x10b981 : 0xa855f7, transparent: true, opacity: 0.55 })
+      );
+
+      memoryNodesGroup.add(mesh, tether);
+      nodeMeshes.push({ mesh, halo, baseScale: isNew ? 1.5 : 1.0, phase: index * 0.7 });
+    }
+
+    function rebuildAllNodes() {
+      while (memoryNodesGroup.children.length > 0) memoryNodesGroup.remove(memoryNodesGroup.children[0]);
+      nodeMeshes.length = 0;
+      memories.forEach((m, idx) => spawnMemoryNode(m, idx, false));
+      updateCounters();
+    }
+
+    let isDragging = false, prevPointer = { x: 0, y: 0 }, targetRotY = 0, targetRotX = 0;
+    renderer.domElement.addEventListener('pointerdown', (e) => { isDragging = true; prevPointer = { x: e.clientX, y: e.clientY }; });
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      targetRotY += (e.clientX - prevPointer.x) * 0.008;
+      targetRotX = Math.max(-0.7, Math.min(0.7, targetRotX + (e.clientY - prevPointer.y) * 0.008));
+      prevPointer = { x: e.clientX, y: e.clientY };
+    });
+    window.addEventListener('pointerup', () => { isDragging = false; });
+
+    let clock = new THREE.Clock(), pulseBoost = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      if (!isDragging) targetRotY += 0.0035;
+
+      brainGroup.rotation.y += (targetRotY - brainGroup.rotation.y) * 0.08;
+      brainGroup.rotation.x += (targetRotX - brainGroup.rotation.x) * 0.08;
+      brainGroup.position.y = 0.6 + Math.sin(t * 1.4) * 0.08;
+
+      if (pulseBoost > 0) {
+        pulseBoost = Math.max(0, pulseBoost - 0.02);
+        brainGroup.scale.setScalar(1 + pulseBoost * 0.12);
+      }
+
+      nodeMeshes.forEach((item) => {
+        const pulse = 1 + Math.sin(t * 3 + item.phase) * 0.22;
+        item.mesh.scale.setScalar(pulse * item.baseScale);
+        item.halo.lookAt(camera.position);
+        item.baseScale += (1.0 - item.baseScale) * 0.03;
+      });
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const outputEl = document.getElementById('ai-output');
+    const statusLabel = document.getElementById('status-label');
+    const apiBadge = document.getElementById('api-badge');
+    const nodeCounter = document.getElementById('node-counter');
+    const promptInput = document.getElementById('prompt-input');
+
+    function updateCounters() {
+      nodeCounter.textContent = `${memories.length} NODE${memories.length === 1 ? '' : 'S'}`;
+      document.getElementById('modal-mem-count').textContent = memories.length;
+      apiBadge.textContent = apiKey ? 'GEMINI LINKED' : 'NO API KEY';
+      apiBadge.style.color = apiKey ? '#10b981' : '#f59e0b';
+    }
+
+    function speakText(text) {
+      if (!voiceEnabled || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text.replace(/[*#_`]/g, ''));
+      utterance.rate = 1.03;
+      utterance.pitch = 0.95;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMode = btn.dataset.mode;
+        statusLabel.textContent = `SYSTEM ONLINE // ${currentMode} MODE`;
+        promptInput.placeholder = currentMode === 'TEACH'
+          ? 'Tell me a fact to store as a glowing node...'
+          : currentMode === 'ASK'
+          ? 'Ask based on my memory nodes...'
+          : 'Teach a fact or ask Neurocore...';
+      });
+    });
+
+    const voiceToggleBtn = document.getElementById('voice-toggle-btn');
+    voiceToggleBtn.addEventListener('click', () => {
+      voiceEnabled = !voiceEnabled;
+      voiceToggleBtn.textContent = voiceEnabled ? '🔊' : '🔇';
+      if (!voiceEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    });
+
+    const micBtn = document.getElementById('mic-btn');
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+
+      micBtn.addEventListener('click', () => {
+        try {
+          recognition.start();
+          micBtn.classList.add('recording');
+          statusLabel.textContent = 'LISTENING...';
+        } catch (e) {}
+      });
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        promptInput.value = transcript;
+        handleUserMessage(transcript);
+      };
+
+      recognition.onend = () => {
+        micBtn.classList.remove('recording');
+        statusLabel.textContent = `SYSTEM ONLINE // ${currentMode} MODE`;
+      };
+
+      recognition.onerror = () => {
+        micBtn.classList.remove('recording');
+        statusLabel.textContent = 'MIC BLOCKED // USE HTTPS LINK';
+      };
+    } else {
+      micBtn.style.opacity = '0.4';
+    }
+
+    async function handleUserMessage(rawText) {
+      const text = rawText.trim();
+      if (!text) return;
+      promptInput.value = '';
+      pulseBoost = 1.0;
+
+      if (!apiKey) {
+        if (currentMode === 'TEACH' || /^(remember|learn|note|fact:)/i.test(text)) {
+          const cleanFact = text.replace(/^(remember|learn|note|fact:)\s*/i, '');
+          saveNewMemory(cleanFact);
+          const msg = `Node illuminated: "${cleanFact}". Add your Gemini API key in ⚙️ for full AI reasoning.`;
+          outputEl.textContent = msg;
+          speakText(msg);
+        } else {
+          const msg = `Tap ⚙️ in the top right and paste your Gemini API key first.`;
+          outputEl.textContent = msg;
+          speakText(msg);
+        }
+        return;
+      }
+
+      statusLabel.textContent = 'SYNAPSES FIRING...';
+      outputEl.textContent = 'Processing neural pathways...';
+
+      const memoryContext = memories.length
+        ? memories.map((m, i) => `[Node ${i + 1}]: ${m.text}`).join('\n')
+        : 'No learned memories yet.';
+
+      const systemPrompt = `You are NEUROCORE, a 3D holographic AI brain assistant.
+Current Mode: ${currentMode}
+Stored Memory Nodes:
+${memoryContext}
+
+Instructions:
+- Keep answers concise (2-4 sentences max) because your response is spoken aloud.
+- If Mode is TEACH, or Mode is AUTO and the user shares a new fact/preference to remember, extract the concise standalone fact.
+- If Mode is ASK, prioritize Stored Memory Nodes first.
+- Respond strictly in valid JSON:
+{"reply": "Your spoken response", "learned_fact": "Standalone fact if taught, else null"}`;
+
+      try {
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text }] }],
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.4 }
+            })
+          }
+        );
+
+        const data = await response.json();
+        if (data.error) throw new Error(data.error.message);
+
+        const rawJson = data.candidates[0].content.parts[0].text;
+        const parsed = JSON.parse(rawJson);
+
+        if (parsed.learned_fact && parsed.learned_fact !== 'null') {
+          saveNewMemory(parsed.learned_fact);
+        }
+
+        outputEl.textContent = parsed.reply;
+        speakText(parsed.reply);
+      } catch (err) {
+        outputEl.textContent = `Neural link error: ${err.message}`;
+      } finally {
+        statusLabel.textContent = `SYSTEM ONLINE // ${currentMode} MODE`;
+      }
+    }
+
+    function saveNewMemory(factText) {
+      const newMem = { id: Date.now(), text: factText };
+      memories.push(newMem);
+      localStorage.setItem(STORAGE_KEY_MEM, JSON.stringify(memories));
+      spawnMemoryNode(newMem, memories.length - 1, true);
+      pulseBoost = 1.4;
+      updateCounters();
+    }
+
+    document.getElementById('send-btn').addEventListener('click', () => handleUserMessage(promptInput.value));
+    promptInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleUserMessage(promptInput.value);
+    });
+
+    const settingsModal = document.getElementById('settings-modal');
+    const apiKeyInput = document.getElementById('api-key-input');
+    const memoryListEl = document.getElementById('memory-list');
+
+    function renderMemoryList() {
+      memoryListEl.innerHTML = memories.length ? '' : '<div style="color:#64748b; font-size:0.8rem; padding:6px;">No nodes stored yet.</div>';
+      memories.forEach((m, idx) => {
+        const row = document.createElement('div');
+        row.className = 'memory-item';
+        row.innerHTML = `<span>${m.text}</span><button class="del-mem" data-idx="${idx}">✕</button>`;
+        memoryListEl.appendChild(row);
+      });
+
+      memoryListEl.querySelectorAll('.del-mem').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          memories.splice(Number(e.target.dataset.idx), 1);
+          localStorage.setItem(STORAGE_KEY_MEM, JSON.stringify(memories));
+          rebuildAllNodes();
+          renderMemoryList();
+        });
+      });
+    }
+
+    document.getElementById('settings-btn').addEventListener('click', () => {
+      apiKeyInput.value = apiKey;
+      renderMemoryList();
+      settingsModal.classList.add('open');
+    });
+    document.getElementById('close-settings-btn').addEventListener('click', () => settingsModal.classList.remove('open'));
+    document.getElementById('save-settings-btn').addEventListener('click', () => {
+      apiKey = apiKeyInput.value.trim();
+      localStorage.setItem(STORAGE_KEY_API, apiKey);
+      updateCounters();
+      settingsModal.classList.remove('open');
+    });
+    document.getElementById('clear-mem-btn').addEventListener('click', () => {
+      memories = [];
+      localStorage.setItem(STORAGE_KEY_MEM, '[]');
+      rebuildAllNodes();
+      renderMemoryList();
+    });
+
+    rebuildAllNodes();
+  </script>
+</body>
+</html>
